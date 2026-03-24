@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>被删掉的那一页 · 内容库</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f2efe8;
+    --border: #e0dbd0;
+    --border2: #ccc8bc;
+    --text: #1a1816;
+    --text2: #6b6660;
+    --text3: #a09a94;
+    --accent: #c4411a;
+    --accent-light: #fdf0ec;
+    --accent2: #2a5f8f;
+    --accent2-light: #edf4fb;
+    --green: #2d6a4f;
+    --green-light: #eaf4ee;
+    --amber: #7a4f1a;
+    --amber-light: #fdf4e3;
+    --purple: #4a3580;
+    --purple-light: #f0eefb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── layout ── */
+  .shell {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── sidebar ── */
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-top {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .account-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .account-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .stats-mini {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .stat-mini {
+    text-align: center;
+  }
+
+  .stat-mini-n {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .stat-mini-l {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 16px;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+  .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .group-label {
+    padding: 16px 20px 6px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .story-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 9px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    border-left: 3px solid transparent;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .story-btn:hover { background: var(--bg); }
+
+  .story-btn.active {
+    background: var(--accent-light);
+    border-left-color: var(--accent);
+  }
+
+  .story-btn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .dot-live { background: var(--green); }
+  .dot-ready { background: var(--accent2); }
+  .dot-idea { background: var(--text3); }
+
+  .story-btn-inner { flex: 1; min-width: 0; }
+
+  .story-btn-title {
+    font-size: 12.5px;
+    color: var(--text2);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .story-btn.active .story-btn-title { color: var(--accent); font-weight: 500; }
+
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    margin-top: 3px;
+  }
+
+  .pill-live { background: var(--green-light); color: var(--green); }
+  .pill-ready { background: var(--accent2-light); color: var(--accent2); }
+  .pill-idea { background: var(--surface2); color: var(--text3); }
+
+  .sidebar-footer {
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--text3);
+    background: none;
+    border: 1px dashed var(--border2);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.12s;
+    letter-spacing: 0.02em;
+  }
+
+  .add-btn:hover {
+    color: var(--text);
+    border-color: var(--text3);
+    background: var(--bg);
+  }
+
+  /* ── main panel ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .main-header {
+    padding: 28px 36px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+
+  .main-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .main-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .tag-chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--purple-light);
+    color: var(--purple);
+    font-weight: 400;
+  }
+
+  .tag-chip.green { background: var(--green-light); color: var(--green); }
+  .tag-chip.amber { background: var(--amber-light); color: var(--amber); }
+  .tag-chip.gray { background: var(--surface2); color: var(--text3); }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .status-switcher {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .status-opt {
+    padding: 4px 12px;
+    font-size: 11px;
+    font-family: 'Noto Sans SC', sans-serif;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text3);
+    transition: all 0.12s;
+    letter-spacing: 0.02em;
+  }
+
+  .status-opt:hover { color: var(--text2); }
+
+  .status-opt.active-live { background: var(--green-light); color: var(--green); font-weight: 500; }
+  .status-opt.active-ready { background: var(--accent2-light); color: var(--accent2); font-weight: 500; }
+  .status-opt.active-idea { background: var(--surface); color: var(--text2); font-weight: 500; }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+
+  .hstat {
+    text-align: right;
+  }
+
+  .hstat-n {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .hstat-l {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .main-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 36px 40px;
+  }
+
+  .main-body::-webkit-scrollbar { width: 4px; }
+  .main-body::-webkit-scrollbar-track { background: transparent; }
+  .main-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .section {
+    margin-bottom: 28px;
+  }
+
+  .section-head {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-head::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .hook-card {
+    background: var(--accent-light);
+    border: 1px solid #f0c4b4;
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    color: var(--accent);
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+  }
+
+  .prose {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.85;
+  }
+
+  .note-card {
+    background: var(--amber-light);
+    border-left: 3px solid #e8a030;
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--amber);
+    line-height: 1.7;
+  }
+
+  .source-card {
+    background: var(--accent2-light);
+    border-left: 3px solid #5a9fd4;
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--accent2);
+    line-height: 1.7;
+  }
+
+  .tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .htag {
+    font-size: 12px;
+    padding: 4px 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text2);
+  }
+
+  /* ── empty state ── */
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text3);
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .empty-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  /* ── add modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,24,22,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 28px 28px 24px;
+    width: 480px;
+    max-width: 90vw;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  }
+
+  .modal h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .form-row { margin-bottom: 14px; }
+
+  .form-label {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-textarea { resize: vertical; min-height: 72px; }
+
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  .btn-cancel {
+    padding: 7px 18px;
+    font-size: 13px;
+    font-family: 'Noto Sans SC', sans-serif;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: background 0.12s;
+  }
+
+  .btn-cancel:hover { background: var(--bg); }
+
+  .btn-save {
+    padding: 7px 18px;
+    font-size: 13px;
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    transition: opacity 0.12s;
+  }
+
+  .btn-save:hover { opacity: 0.88; }
+
+  /* ── animations ── */
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .main-header, .main-body {
+    animation: fade-in 0.2s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="account-name">被删掉的那一页</div>
+      <div class="account-sub">小红书内容库</div>
+      <div class="stats-mini" id="stats-mini"></div>
+    </div>
+
+    <div class="sidebar-scroll" id="sidebar-list"></div>
+
+    <div class="sidebar-footer">
+      <button class="add-btn" onclick="openModal()">＋ 新增故事 / 选题</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+    <div class="empty">
+      <div class="empty-circle">📖</div>
+      <div>点击左侧故事开始阅读</div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>新增故事 / 选题</h2>
+    <div class="form-row">
+      <label class="form-label">标题</label>
+      <input class="form-input" id="f-title" placeholder="故事标题">
+    </div>
+    <div class="form-row">
+      <label class="form-label">状态</label>
+      <select class="form-select" id="f-status">
+        <option value="live">已发布</option>
+        <option value="ready">待发布</option>
+        <option value="idea">选题储备</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">核心钩子（一句话）</label>
+      <input class="form-input" id="f-hook" placeholder="最吸引人的那句话">
+    </div>
+    <div class="form-row">
+      <label class="form-label">故事内容</label>
+      <textarea class="form-textarea" id="f-body" placeholder="简要描述故事内容"></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label">创作备注</label>
+      <input class="form-input" id="f-note" placeholder="角度、注意事项等">
+    </div>
+    <div class="form-row">
+      <label class="form-label">来源</label>
+      <input class="form-input" id="f-source" placeholder="参考来源（可选）">
+    </div>
+    <div class="form-row">
+      <label class="form-label">数据（如 16万曝光）</label>
+      <input class="form-input" id="f-data" placeholder="例：16万曝光 / 152赞">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-save" onclick="saveNew()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'xhs_content_library_v2';
+
+const defaultStories = [
+  {
+    id: 'qwerty', group: 'live',
+    title: 'QWERTY 键盘的秘密',
+    tags: ['冷知识','科技史','反常识'],
+    stats: [{n:'16万',l:'曝光'},{n:'26+',l:'评论'}],
+    hook: '你每天用的键盘，是故意设计成打字慢的——为了防止卡键。',
+    body: '19世纪打字机时代，按键太快相邻字母会卡住。Sholes把常用字母分散排列，刻意降低速度。后来机械问题早已解决，键盘布局却再没改过，全世界几十亿人用着一个"减速装置"打字。',
+    note: '评论区讨论：26键 vs 9键 vs 17键，意外活跃。',
+    htags: ['#冷知识','#科技史','#你不知道的历史','#反常识','#被删掉的那一页'],
+    source: ''
+  },
+  {
+    id: 'army', group: 'live',
+    title: '假军医',
+    tags: ['真实故事','反常识'],
+    stats: [{n:'9万',l:'曝光'}],
+    hook: '一个没有任何医学背景的人，在战场上救了几百条命。',
+    body: '二战期间有多个真实案例，士兵凭借观察和实验摸索出救命方法，有时比正规军医效果更好。反直觉的点：资质不等于能力，系统训练有时会造成认知僵化。',
+    note: '故事感强，读者代入感高。',
+    htags: ['#真实故事','#冷知识','#历史','#被删掉的那一页'],
+    source: ''
+  },
+  {
+    id: 'blue', group: 'live',
+    title: '古人看不见蓝色',
+    tags: ['语言学','认知科学','冷知识'],
+    stats: [{n:'152',l:'点赞'},{n:'588',l:'曝光'}],
+    hook: '古希腊语里没有"蓝色"这个词。荷马描述天空，用的是"青铜色"。',
+    body: '语言里没有一个词，人就真的更难感知那个东西。研究者找到语言里不区分蓝绿的部落，在色卡测试里他们确实很难把蓝色从绿色里挑出来。语言不只是描述现实，它在塑造我们能看见什么。',
+    note: '指向内部，让人怀疑自己的感知——这是赞数异常好的原因。',
+    htags: ['#冷知识','#语言学','#认知科学','#反常识','#被删掉的那一页'],
+    source: '威廉·格莱斯顿对荷马史诗的色彩研究；Guy Deutscher《透过语言看世界》'
+  },
+  {
+    id: 'banana', group: 'live',
+    title: '香蕉备胎',
+    tags: ['冷知识','食物史'],
+    stats: [{n:'11',l:'点赞'},{n:'3次',l:'被分享'}],
+    hook: '你现在吃的香蕉，和60年前的香蕉根本不是同一个品种。',
+    body: '原来流行的大麦克香蕉在1950年代被真菌几乎灭绝。现在全球吃的卡文迪许香蕉是备用品种，当年只是备胎。现在这个备胎也面临同样的真菌威胁。',
+    note: '曝光低，考虑优化标题。分享率相对不错说明内容质量可以。',
+    htags: ['#冷知识','#食物','#你不知道的历史','#被删掉的那一页'],
+    source: ''
+  },
+  {
+    id: 'urine', group: 'ready',
+    title: '古罗马人用尿刷牙',
+    tags: ['冷知识','古罗马','口腔史'],
+    stats: [{n:'已写好',l:'状态'}],
+    hook: '人类花了两千年，才搞清楚怎么刷牙。',
+    body: '尿素分解产生氨，弱碱性，确实能去牙垢。贵族用进口葡萄牙尿，皇帝设了"尿税"，儿子觉得丢人，皇帝拿金币说：钱不臭——这句话成了拉丁谚语流传至今。长期用的人中年牙齿全坏，但他们没有足够长的观察周期发现这件事。',
+    note: '反为古人辩护的角度。评论区入口：你觉得他们聪明还是蠢？',
+    htags: ['#冷知识','#历史冷知识','#古罗马','#口腔健康','#刷牙','#反常识','#被删掉的那一页'],
+    source: '老普林尼《自然史》；苏维托尼乌斯《罗马十二帝王传》；马歇尔·贝克尔《国际人类学杂志》'
+  },
+  {
+    id: 'postman', group: 'ready',
+    title: '邮差建宫殿',
+    tags: ['真实故事','法国'],
+    stats: [{n:'待写',l:'状态'}],
+    hook: '一个法国邮差，用33年时间，徒手建了一座宫殿。',
+    body: 'Ferdinand Cheval，1879年被一块石头绊倒，开始收集路上的奇石。此后每天送信时带着口袋和手推车，夜晚独自建造，1912年完工。',
+    note: '执念与荒诞感并存。有大量纪录片和报道，来源好找。',
+    htags: ['#真实故事','#冷知识','#你不知道的历史','#被删掉的那一页'],
+    source: 'NHK纪录片；法国理想宫官方记录'
+  },
+  {
+    id: 'nobel', group: 'ready',
+    title: '诺贝尔看到自己讣告',
+    tags: ['真实故事','历史'],
+    stats: [{n:'待写',l:'状态'}],
+    hook: '一个人看到了报纸上自己的死讯，然后决定改变自己留在世界上的意义。',
+    body: '1888年，诺贝尔的兄弟去世，法国报纸误以为是他本人，刊发了"死亡商人去世"的讣告。诺贝尔看后深受震撼，随后修改遗嘱，设立了以他名字命名的和平奖。',
+    note: '故事感极强。一个人因为看见了"别人眼中的自己"而彻底改变。',
+    htags: ['#真实故事','#历史','#冷知识','#诺贝尔','#被删掉的那一页'],
+    source: '诺贝尔传记资料；瑞典诺贝尔博物馆官方记录'
+  },
+  {
+    id: 'chili', group: 'idea',
+    title: '辣椒进中国才400年',
+    tags: ['饮食史','反常识'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '"四川人自古爱辣"是个假命题——辣椒1600年前后才传入中国。',
+    body: '辣椒原产美洲，明朝末年才由海路传入。传入之初先是作为观赏植物，不是食物。川菜的辣是400年内的事。',
+    note: '可以做"你以为的传统，其实很年轻"系列。',
+    htags: ['#冷知识','#饮食史','#历史','#反常识','#被删掉的那一页'],
+    source: '扶霞·邓洛普相关著作；明清饮食史料'
+  },
+  {
+    id: 'compass', group: 'idea',
+    title: '指南针先用来看风水',
+    tags: ['科技史','反常识'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '中国发明了指南针，但最先大规模使用它的场景是——看风水，不是航海。',
+    body: '指南针在中国发明后数百年，主要用于堪舆（风水）。大规模航海应用反而先在阿拉伯世界和欧洲展开。',
+    note: '"伟大发明被用来做什么"的反差，荒诞感很强。',
+    htags: ['#冷知识','#科技史','#历史','#反常识','#被删掉的那一页'],
+    source: '李约瑟《中国科学技术史》'
+  },
+  {
+    id: 'greenlamp', group: 'idea',
+    title: '日本绿灯叫青信号',
+    tags: ['语言学','日本'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '日本的绿灯叫"青信号"。为了让名字说得通，他们把灯的颜色改了。',
+    body: '日语里"青"历史上同时覆盖蓝色和绿色。1973年日本政府规定绿灯必须偏蓝绿色——不是改名字，而是改灯的颜色去迁就语言。语言反过来改造了物理现实。',
+    note: '和蓝色那篇是同一个"语言塑造感知"系列，可以联动。',
+    htags: ['#冷知识','#语言学','#日本','#反常识','#被删掉的那一页'],
+    source: '日本道路交通法1973年修订'
+  },
+  {
+    id: 'greatwall', group: 'idea',
+    title: '长城从没挡住过游牧民',
+    tags: ['中国历史','反常识'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '长城从来没有真正"挡住"过游牧民族——它的主要功能是信息传递和经济管控。',
+    body: '游牧民族多次突破长城，军事防御效果存疑。真正功能：烽火台传递军情、控制贸易通道、管理边境人口流动——是一套管理系统，不是一堵墙。',
+    note: '涉及民族史，发帖前确认措辞。',
+    htags: ['#冷知识','#中国历史','#反常识','#历史','#被删掉的那一页'],
+    source: '历史学家田余庆、王明珂相关著作'
+  },
+  {
+    id: 'eyewitness', group: 'idea',
+    title: '目击者证词是最不可靠的证据',
+    tags: ['认知科学','司法','反常识'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '目击者证词是整个司法系统里最不可靠的证据之一——但陪审团最相信它。',
+    body: '美国无辜者项目统计显示，DNA证据推翻的错误定罪案件中，约69%涉及目击者误认。美国心理学会估计，三分之一的目击者会做出错误指认。记忆不是录像，是可以被后来的信息、警察的暗示、和其他目击者的交流不断改写的。但目击者站在法庭上说"就是他"，陪审团往往比任何物证都更信。最荒诞的是：目击者越自信，陪审团越相信，但研究表明目击者的自信程度和准确程度几乎没有相关性。',
+    note: '跟所有人有关——每个人都可能是目击者，也可能是被指认的人。评论区可以引出"你会相信目击者证词吗"的讨论。',
+    htags: ['#冷知识','#认知科学','#司法','#反常识','#心理学','#被删掉的那一页'],
+    source: '美国无辜者项目（Innocence Project）统计数据；美国心理学会目击者误认研究；Elizabeth Loftus记忆可塑性研究'
+  },
+  {
+    id: 'donation', group: 'idea',
+    title: '建议捐少点，反而捐更多',
+    tags: ['行为经济学','反常识','心理学'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '慈善机构把建议捐款金额从100元降到10元，总募款额反而涨了。',
+    body: '这是锚定效应的反直觉版本。当募捐表单上的建议金额很高（比如100元），很多人觉得"我捐不起这么多"直接跳过；当建议金额是10元，更多人觉得"我能做到"而参与，参与人数的增加超过了单笔金额的减少，总额反而更高。这个原理被全球大量NGO和众筹平台验证过。本质上：降低门槛比提高期望更有效。',
+    note: '可以引申到"你以为鼓励人要提高标准，其实降低门槛才有用"——评论区会有很多人联系到自己的经历。跟所有人有关（捐过款/被劝捐过）。',
+    htags: ['#冷知识','#行为经济学','#心理学','#反常识','#被删掉的那一页'],
+    source: '锚定效应研究（Kahneman & Tversky）；各NGO募捐实验数据；《怪诞行为学》相关章节'
+  },
+  {
+    id: 'piraha', group: 'idea',
+    title: '皮拉哈语没有过去时态',
+    tags: ['语言学','认知科学','反常识'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '亚马逊有个部落，语言里没有过去时态——他们几乎不会回忆超过两代以前的事。',
+    body: '巴西亚马逊的皮拉哈人，约360人，语言里没有过去时态，没有数字，没有颜色词，没有创世神话，没有超过两代人的集体记忆。语言学家Daniel Everett在那里住了数十年，发现他们只谈论亲身经历或能直接验证的事——传教士给他们讲耶稣的故事，他们问：你见过他吗？没见过？那你为什么要告诉我们？最终Everett本人被他们"反转信仰"，从传教士变成了无神论者。语言不只影响感知，它在决定一个人能记住什么、愿意相信什么。',
+    note: '这篇有两个反转：1）没有过去时态的语言真实存在；2）传教士被部落"反向传教"。两个钩子都很强。属于"语言塑造感知"系列第三篇，可以和蓝色、青信号联动。',
+    htags: ['#冷知识','#语言学','#认知科学','#反常识','#亚马逊','#被删掉的那一页'],
+    source: 'Daniel Everett（本特利大学认知科学教授）田野研究，发表于《当代人类学》2005年；著作《别睡，这里有蛇》'
+  },
+  {
+    id: 'divorce', group: 'idea',
+    title: '唐朝放妻书',
+    tags: ['唐朝','婚姻史'],
+    stats: [{n:'选题',l:'阶段'}],
+    hook: '唐朝的离婚协议书，比你现在的分手短信更有格局。',
+    body: '敦煌出土的放妻书写道"一别两宽，各生欢喜"，祝福前妻早日找到更好的人。唐朝公主再婚率接近20%。宋朝程朱理学之后，这一切戛然而止。',
+    note: '"一别两宽各生欢喜"已经是网络金句，天然流量。',
+    htags: ['#冷知识','#唐朝','#婚姻','#历史','#反常识','#被删掉的那一页'],
+    source: '敦煌文书研究；《唐律疏议》'
+  }
+];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(defaultStories));
+}
+
+function saveData(data) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+let stories = loadData();
+let activeId = null;
+
+function groupLabel(g) {
+  if (g === 'live') return '已发布';
+  if (g === 'ready') return '待发布';
+  return '选题库';
+}
+
+function pillClass(g) {
+  if (g === 'live') return 'pill-live';
+  if (g === 'ready') return 'pill-ready';
+  return 'pill-idea';
+}
+
+function pillText(s) {
+  if (s.group === 'live') {
+    const d = s.stats[0];
+    return d ? d.n + d.l : '已发';
+  }
+  if (s.group === 'ready') return '待发布';
+  return '选题';
+}
+
+function dotClass(g) {
+  if (g === 'live') return 'dot-live';
+  if (g === 'ready') return 'dot-ready';
+  return 'dot-idea';
+}
+
+function renderSidebar() {
+  const list = document.getElementById('sidebar-list');
+  const groups = ['live','ready','idea'];
+  let html = '';
+  groups.forEach(g => {
+    const items = stories.filter(s => s.group === g);
+    if (!items.length) return;
+    html += `<div class="group-label">${groupLabel(g)}</div>`;
+    items.forEach(s => {
+      html += `<button class="story-btn${s.id === activeId ? ' active' : ''}" onclick="showStory('${s.id}')">
+        <div class="story-btn-dot ${dotClass(s.group)}"></div>
+        <div class="story-btn-inner">
+          <div class="story-btn-title">${s.title}</div>
+          <span class="pill ${pillClass(s.group)}">${pillText(s)}</span>
+        </div>
+      </button>`;
+    });
+  });
+  list.innerHTML = html;
+
+  const live = stories.filter(s => s.group === 'live').length;
+  const ready = stories.filter(s => s.group === 'ready').length;
+  const idea = stories.filter(s => s.group === 'idea').length;
+  document.getElementById('stats-mini').innerHTML = `
+    <div class="stat-mini"><div class="stat-mini-n">${live}</div><div class="stat-mini-l">已发</div></div>
+    <div class="stat-mini"><div class="stat-mini-n">${ready}</div><div class="stat-mini-l">待发</div></div>
+    <div class="stat-mini"><div class="stat-mini-n">${idea}</div><div class="stat-mini-l">选题</div></div>
+    <div class="stat-mini"><div class="stat-mini-n">${stories.length}</div><div class="stat-mini-l">总计</div></div>
+  `;
+}
+
+function tagChipClass(g) {
+  if (g === 'live') return 'green';
+  if (g === 'ready') return '';
+  return 'amber';
+}
+
+function showStory(id) {
+  const s = stories.find(x => x.id === id);
+  if (!s) return;
+  activeId = id;
+  renderSidebar();
+
+  const statsHtml = s.stats.map(st =>
+    `<div class="hstat"><div class="hstat-n">${st.n}</div><div class="hstat-l">${st.l}</div></div>`
+  ).join('');
+
+  const tagsHtml = s.tags.map(t =>
+    `<span class="tag-chip ${tagChipClass(s.group)}">${t}</span>`
+  ).join('');
+
+  const htagsHtml = (s.htags || []).map(t => `<span class="htag">${t}</span>`).join('');
+
+  const sourceSection = s.source ? `
+    <div class="section">
+      <div class="section-head">来源</div>
+      <div class="source-card">${s.source}</div>
+    </div>` : '';
+
+  document.getElementById('main').innerHTML = `
+    <div class="main-header">
+      <div>
+        <div class="main-title">${s.title}</div>
+        <div class="main-tags">${tagsHtml}</div>
+      </div>
+      <div class="header-right">
+        <div class="status-switcher">
+          <button class="status-opt${s.group === 'live' ? ' active-live' : ''}" onclick="changeStatus('${s.id}','live')">已发布</button>
+          <button class="status-opt${s.group === 'ready' ? ' active-ready' : ''}" onclick="changeStatus('${s.id}','ready')">待发布</button>
+          <button class="status-opt${s.group === 'idea' ? ' active-idea' : ''}" onclick="changeStatus('${s.id}','idea')">选题</button>
+        </div>
+        <div class="header-stats">${statsHtml}</div>
+      </div>
+    </div>
+    <div class="main-body">
+      <div class="section">
+        <div class="section-head">核心钩子</div>
+        <div class="hook-card">${s.hook}</div>
+      </div>
+      <div class="section">
+        <div class="section-head">故事内容</div>
+        <div class="prose">${s.body}</div>
+      </div>
+      <div class="section">
+        <div class="section-head">创作备注</div>
+        <div class="note-card">${s.note}</div>
+      </div>
+      <div class="section">
+        <div class="section-head">小红书标签</div>
+        <div class="tags-cloud">${htagsHtml}</div>
+      </div>
+      ${sourceSection}
+    </div>
+  `;
+}
+
+function changeStatus(id, newGroup) {
+  const s = stories.find(x => x.id === id);
+  if (!s || s.group === newGroup) return;
+  s.group = newGroup;
+  if (newGroup === 'live' && s.stats[0] && ['选题','待发'].includes(s.stats[0].n)) {
+    s.stats = [{n:'新发布', l:''}];
+  }
+  saveData(stories);
+  renderSidebar();
+  showStory(id);
+}
+
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-hook').value = '';
+  document.getElementById('f-body').value = '';
+  document.getElementById('f-note').value = '';
+  document.getElementById('f-source').value = '';
+  document.getElementById('f-data').value = '';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function saveNew() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('标题不能为空'); return; }
+  const status = document.getElementById('f-status').value;
+  const dataRaw = document.getElementById('f-data').value.trim();
+  const stats = dataRaw ? [{n: dataRaw, l: ''}] : [{n: status === 'live' ? '已发' : status === 'ready' ? '待发' : '选题', l: '状态'}];
+
+  const newStory = {
+    id: 'story_' + Date.now(),
+    group: status,
+    title,
+    tags: [status === 'live' ? '已发布' : status === 'ready' ? '待发布' : '选题储备'],
+    stats,
+    hook: document.getElementById('f-hook').value.trim() || '（待填写）',
+    body: document.getElementById('f-body').value.trim() || '（待填写）',
+    note: document.getElementById('f-note').value.trim() || '（待填写）',
+    htags: ['#被删掉的那一页'],
+    source: document.getElementById('f-source').value.trim()
+  };
+
+  stories.push(newStory);
+  saveData(stories);
+  closeModal();
+  renderSidebar();
+  showStory(newStory.id);
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+renderSidebar();
+showStory('qwerty');
+</script>
+</body>
+</html>
